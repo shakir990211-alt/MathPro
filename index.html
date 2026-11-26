@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProMath - MATLAB Calculator</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+:root {
+  --primary: #1E3A8A;
+  --primary-dark: #17317A;
+  --accent: #F97316;
+  --accent-dark: #E85D0C;
+  --bg: #FFFFFF;
+  --text: #1F2937;
+  --card: #F3F4F6;
+  --input-bg: #E5E7EB;
+  --border: #D1D5DB;
+  --success: #10B981;
+  --danger: #EF4444;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+.app-header {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.app-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.app-header p {
+  font-size: 0.9rem;
+  opacity: 0.9;
+  margin-top: 0.25rem;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.tab-bar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+}
+
+.tab-bar::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  flex-shrink: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-size: 0.95rem;
+}
+
+.tab-btn:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+  box-shadow: 0 2px 4px rgba(30, 58, 138, 0.3);
+}
+
+.panel {
+  background: white;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border);
+}
+
+.panel h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.input-group {
+  margin-bottom: 1rem;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: var(--text);
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font-family: inherit;
+  font-size: 1rem;
+  background: var(--input-bg);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-accent:hover {
+  background: var(--accent-dark);
+}
+
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.result-area {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: var(--card);
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  min-height: 100px;
+}
+
+.result-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+
+.result-content {
+  font-family: 'Segoe UI', monospace;
+  font-size: 1.1rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+.steps {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: #4B5563;
+}
+
+.steps-title {
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 0.4rem;
+}
+
+.plotly-graph {
+  width: 100%;
+  height: 400px;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: white;
+}
+
+.scientific-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.sci-btn {
+  padding: 1rem;
+  font-size: 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sci-btn:hover {
+  background: var(--primary);
+  color: white;
+}
+
+.sci-btn.func { background: var(--primary); color: white; }
+.sci-btn.func:hover { background: var(--primary-dark); }
+.sci-btn.equal { background: var(--accent); color: white; grid-column: span 2; }
+.sci-btn.equal:hover { background: var(--accent-dark); }
+.sci-btn.clear { background: var(--danger); color: white; }
+.sci-btn.clear:hover { background: #DC2626; }
+
+.matrix-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.matrix-input {
+  background: var(--card);
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+}
+
+.matrix-input h3 {
+  font-size: 1rem;
+  color: var(--primary);
+  margin-bottom: 0.75rem;
+}
+
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 60px);
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.matrix-cell {
+  width: 60px;
+  height: 60px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.matrix-ops {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.graph-placeholder {
+  text-align: center;
+  color: #9CA3AF;
+  padding: 3rem 1rem;
+}
+
+@media (max-width: 768px) {
+  .container {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+  .row { grid-template-columns: 1fr; }
+  .scientific-grid { grid-template-columns: repeat(4, 1fr); }
+  .matrix-grid { grid-template-columns: repeat(3, 50px); gap: 0.4rem; }
+  .matrix-cell { width: 50px; height: 50px; font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>ProMath - MATLAB Calculator</h1>
+  <p>Matrix &bull; Equations &bull; Graphs &bull; Calculus &bull; Scientific</p>
+</div>
+
+<div class="container">
+  <div class="panel">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('matrix', this)">Matrix</button>
+      <button class="tab-btn" onclick="switchTab('equation', this)">Equations</button>
+      <button class="tab-btn" onclick="switchTab('graph', this)">Graph</button>
+      <button class="tab-btn" onclick="switchTab('calculus', this)">Calculus</button>
+      <button class="tab-btn" onclick="switchTab('scientific', this)">Scientific</button>
+    </div>
+
+    <div id="tab-matrix" class="tab-content active">
+      <h2>Matrix Calculator</h2>
+      <div class="matrix-inputs">
+        <div class="matrix-input">
+          <h3>Matrix A</h3>
+          <div class="matrix-grid" id="matrixA"></div>
+        </div>
+        <div class="matrix-input">
+          <h3>Matrix B</h3>
+          <div class="matrix-grid" id="matrixB"></div>
+        </div>
+      </div>
+      <div class="matrix-ops">
+        <button class="btn btn-primary btn-full" onclick="matrixOp('add')">Add</button>
+        <button class="btn btn-primary btn-full" onclick="matrixOp('subtract')">Subtract</button>
+        <button class="btn btn-primary btn-full" onclick="matrixOp('multiply')">Multiply</button>
+        <button class="btn btn-accent btn-full" onclick="matrixOp('inverse')">Inverse A</button>
+        <button class="btn btn-accent btn-full" onclick="matrixOp('det')">Det A</button>
+        <button class="btn btn-accent btn-full" onclick="matrixOp('transpose')">Transpose A</button>
+      </div>
+    </div>
+
+    <div id="tab-equation" class="tab-content">
+      <h2>Equation Solver</h2>
+      <div class="input-group">
+        <label>Enter linear equations (one per line)</label>
+        <textarea id="eqInput" placeholder="x + y = 2&#10;x - y = 0"></textarea>
+      </div>
+      <div class="input-group" style="margin-bottom:0;">
+        <label>Variables (comma separated)</label>
+        <input type="text" id="eqVars" value="x, y" placeholder="e.g. x, y, z">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="solveEquations()">Solve System</button>
+    </div>
+
+    <div id="tab-graph" class="tab-content">
+      <h2>Graph Plotter</h2>
+      <div class="input-group">
+        <label>Function y = f(x)</label>
+        <input type="text" id="graphFunc" value="sin(x)" placeholder="e.g. sin(x), x^2, exp(-x)">
+      </div>
+      <div class="row">
+        <div class="input-group">
+          <label>X min</label>
+          <input type="number" id="xMin" value="-10">
+        </div>
+        <div class="input-group">
+          <label>X max</label>
+          <input type="number" id="xMax" value="10">
+        </div>
+      </div>
+      <button class="btn btn-accent btn-full" onclick="plotGraph()">Plot Graph</button>
+      <div id="graphContainer" class="graph-placeholder">
+        <p>Enter a function and click Plot Graph</p>
+      </div>
+    </div>
+
+    <div id="tab-calculus" class="tab-content">
+      <h2>Derivative &amp; Integral (Numerical)</h2>
+      <div class="input-group">
+        <label>Function f(x)</label>
+        <input type="text" id="calcFunc" value="x^2 + sin(x)" placeholder="e.g. x^2 + sin(x)">
+      </div>
+      <div class="row">
+        <div class="input-group">
+          <label>Variable</label>
+          <input type="text" id="calcVar" value="x">
+        </div>
+        <div class="input-group">
+          <label>At x =</label>
+          <input type="number" id="calcAt" value="1">
+        </div>
+      </div>
+      <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+        <button class="btn btn-primary btn-full" onclick="calcDerivative()">Derivative</button>
+        <button class="btn btn-primary btn-full" onclick="calcIntegral()">Integral</button>
+      </div>
+    </div>
+
+    <div id="tab-scientific" class="tab-content">
+      <h2>Scientific Calculator</h2>
+      <div class="input-group">
+        <label>Expression</label>
+        <input type="text" id="sciExpr" placeholder="e.g. sin(90) + sqrt(16)">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="calcScientific()">Calculate</button>
+      <div class="scientific-grid">
+        <button class="sci-btn func" onclick="insertSci('sin(')">sin</button>
+        <button class="sci-btn func" onclick="insertSci('cos(')">cos</button>
+        <button class="sci-btn func" onclick="insertSci('tan(')">tan</button>
+        <button class="sci-btn func" onclick="insertSci('log(')">log</button>
+        <button class="sci-btn func" onclick="insertSci('sqrt(')">sqrt</button>
+        <button class="sci-btn func" onclick="insertSci('exp(')">exp</button>
+        <button class="sci-btn func" onclick="insertSci('abs(')">abs</button>
+        <button class="sci-btn func" onclick="insertSci('pi')">pi</button>
+        <button class="sci-btn" onclick="insertSci('7')">7</button>
+        <button class="sci-btn" onclick="insertSci('8')">8</button>
+        <button class="sci-btn" onclick="insertSci('9')">9</button>
+        <button class="sci-btn" onclick="insertSci('/')">/</button>
+        <button class="sci-btn" onclick="insertSci('4')">4</button>
+        <button class="sci-btn" onclick="insertSci('5')">5</button>
+        <button class="sci-btn" onclick="insertSci('6')">6</button>
+        <button class="sci-btn" onclick="insertSci('*')">*</button>
+        <button class="sci-btn" onclick="insertSci('1')">1</button>
+        <button class="sci-btn" onclick="insertSci('2')">2</button>
+        <button class="sci-btn" onclick="insertSci('3')">3</button>
+        <button class="sci-btn" onclick="insertSci('-')">-</button>
+        <button class="sci-btn" onclick="insertSci('0')">0</button>
+        <button class="sci-btn" onclick="insertSci('.')">.</button>
+        <button class="sci-btn" onclick="insertSci('(')">(</button>
+        <button class="sci-btn" onclick="insertSci(')')">)</button>
+        <button class="sci-btn clear" onclick="clearSci()">C</button>
+        <button class="sci-btn equal" onclick="calcScientific()">=</button>
+      </div>
+      <div style="margin-top:0.75rem; font-size:0.8rem; color:#6B7280;">
+        sin/cos/tan use degrees. sin(90) = 1
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Answer</h2>
+    <div class="result-area">
+      <div class="result-title">Result</div>
+      <div class="result-content" id="resultDisplay">Ready</div>
+      <div class="steps" id="stepsDisplay"></div>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <div id="plot" class="plotly-graph"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ Custom math helpers (no math.js) ============
+function _sin(x)  { return Math.sin(x * Math.PI / 180); }
+function _cos(x)  { return Math.cos(x * Math.PI / 180); }
+function _tan(x)  { return Math.tan(x * Math.PI / 180); }
+function _log(x)  { return Math.log(x); }
+function _sqrt(x) { return Math.sqrt(x); }
+function _exp(x)  { return Math.exp(x); }
+function _abs(x)  { return Math.abs(x); }
+const _pi = Math.PI;
+
+function safeEval(expr, vars) {
+  let e = String(expr);
+  const keys = Object.keys(vars).sort((a, b) => b.length - a.length);
+  keys.forEach(k => {
+    e = e.replace(new RegExp('\\b' + k + '\\b', 'g'), '(' + vars[k] + ')');
+  });
+  e = e.replace(/\^/g, '**');
+  e = e.replace(/\bpi\b/gi, 'Math.PI');
+  const fn = new Function('Math', 'return (' + e + ')');
+  return fn(Math);
+}
+
+function safeLinearEval(expr, vars) {
+  let e = String(expr);
+  const keys = Object.keys(vars).sort((a, b) => b.length - a.length);
+  keys.forEach(k => {
+    e = e.replace(new RegExp('\\b' + k + '\\b', 'g'), String(vars[k]));
+  });
+  e = e.replace(/(\d)([a-zA-Z(])/g, '$1*$2');
+  e = e.replace(/([a-zA-Z])(\d)/g, '$1*$2');
+  e = e.replace(/\)(\()/g, ')*(');
+  e = e.replace(/\)([a-zA-Z])/g, ')*$1');
+  e = e.replace(/([a-zA-Z])\(/g, '$1*(');
+  e = e.replace(/\^/g, '**');
+  if (!/^[0-9+\-*/().\s]+$/.test(e)) throw new Error('Unsupported expression: ' + expr);
+  return new Function('return (' + e + ')')();
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setResult(html, stepsHtml) {
+  document.getElementById('resultDisplay').innerHTML = html;
+  const stepsEl = document.getElementById('stepsDisplay');
+  if (stepsHtml) {
+    stepsEl.innerHTML = '<div class="steps-title">Steps</div>' + stepsHtml;
+  } else {
+    stepsEl.innerHTML = '';
+  }
+}
+
+// ============ Matrix ============
+function buildMatrixGrid(id, values) {
+  values = values || [0,0,0,0,0,0,0,0,0];
+  const grid = document.getElementById(id);
+  grid.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.className = 'matrix-cell';
+    inp.value = values[i];
+    grid.appendChild(inp);
+  }
+}
+
+function parseMatrix(id) {
+  const grid = document.getElementById(id);
+  const cells = grid.querySelectorAll('.matrix-cell');
+  const v = [];
+  cells.forEach(c => v.push(parseFloat(c.value) || 0));
+  return [
+    [v[0], v[1], v[2]],
+    [v[3], v[4], v[5]],
+    [v[6], v[7], v[8]]
+  ];
+}
+
+function matAdd(A, B) { return A.map((r, i) => r.map((v, j) => v + B[i][j])); }
+function matSub(A, B) { return A.map((r, i) => r.map((v, j) => v - B[i][j])); }
+function matMul(A, B) {
+  return A.map(r => B[0].map((_, c) => r.reduce((s, v, k) => s + v * B[k][c], 0)));
+}
+function matTranspose(A) {
+  return A[0].map((_, c) => A.map(r => r[c]));
+}
+function matDet3(A) {
+  return A[0][0]*(A[1][1]*A[2][2] - A[1][2]*A[2][1])
+       - A[0][1]*(A[1][0]*A[2][2] - A[1][2]*A[2][0])
+       + A[0][2]*(A[1][0]*A[2][1] - A[1][1]*A[2][0]);
+}
+function matInv3(A) {
+  const det = matDet3(A);
+  if (Math.abs(det) < 1e-10) throw new Error('Matrix is singular (det = 0), no inverse');
+  const C = [];
+  for (let i = 0; i < 3; i++) {
+    C[i] = [];
+    for (let j = 0; j < 3; j++) {
+      const minor = [];
+      for (let r = 0; r < 3; r++) if (r !== i) {
+        minor.push([]);
+        for (let c = 0; c < 3; c++) if (c !== j) minor[minor.length-1].push(A[r][c]);
+      }
+      const mdet = minor[0][0]*minor[1][1] - minor[0][1]*minor[1][0];
+      C[i][j] = Math.pow(-1, i + j) * mdet;
+    }
+  }
+  const adj = matTranspose(C);
+  return adj.map(r => r.map(v => v / det));
+}
+function formatMatrix(M) {
+  return M.map(r => '[' + r.map(v => Number(v).toFixed(4)).join(', ') + ']').join('\n');
+}
+
+function matrixOp(op) {
+  try {
+    const A = parseMatrix('matrixA');
+    const B = parseMatrix('matrixB');
+    let result, steps = '';
+    if (op === 'add') {
+      result = matAdd(A, B);
+      steps = 'A + B<br>' + formatMatrix(result).replace(/\n/g, '<br>');
+    } else if (op === 'subtract') {
+      result = matSub(A, B);
+      steps = 'A - B<br>' + formatMatrix(result).replace(/\n/g, '<br>');
+    } else if (op === 'multiply') {
+      result = matMul(A, B);
+      steps = 'A &times; B<br>' + formatMatrix(result).replace(/\n/g, '<br>');
+    } else if (op === 'inverse') {
+      result = matInv3(A);
+      steps = 'A<sup>-1</sup> = inv(A)<br>' + formatMatrix(result).replace(/\n/g, '<br>');
+    } else if (op === 'det') {
+      result = matDet3(A);
+      steps = 'det(A) = ' + result;
+    } else if (op === 'transpose') {
+      result = matTranspose(A);
+      steps = 'A<sup>T</sup> = transpose(A)<br>' + formatMatrix(result).replace(/\n/g, '<br>');
+    }
+    const html = (op === 'det')
+      ? '<div style="font-size:1.3rem; color:var(--primary); font-weight:700;">' + result + '</div>'
+      : '<div style="font-size:1.1rem; color:var(--primary); font-weight:700; white-space:pre-wrap;">' + formatMatrix(result) + '</div>';
+    setResult(html, steps);
+  } catch (e) {
+    setResult('<span style="color:var(--danger);">Error: ' + (e && e.message ? e.message : String(e)) + '</span>');
+  }
+}
+
+// ============ Equation Solver ============
+function solveEquations() {
+  try {
+    const input = document.getElementById('eqInput').value.trim();
+    if (!input) throw new Error('Enter at least one equation');
+    const varsInput = document.getElementById('eqVars').value.trim();
+    const varList = varsInput.split(',').map(v => v.trim()).filter(v => v);
+    if (varList.length === 0) throw new Error('Enter at least one variable');
+    const lines = input.split('\n').map(l => l.trim()).filter(l => l);
+    const parsed = lines.map(l => {
+      const idx = l.indexOf('=');
+      if (idx === -1) throw new Error('Missing "=" in: ' + l);
+      return { lhs: l.slice(0, idx).trim(), rhs: l.slice(idx + 1).trim() };
+    });
+    const m = parsed.length;
+    const n = varList.length;
+    if (m !== n) throw new Error('System must be square: ' + m + ' equations, ' + n + ' variables');
+    const A = [];
+    const b = [];
+    parsed.forEach((p, row) => {
+      const scope0 = {};
+      varList.forEach(v => scope0[v] = 0);
+      const constVal = safeLinearEval(p.lhs + '-' + p.rhs, scope0);
+      b.push(-constVal);
+      const crow = [];
+      varList.forEach((v, col) => {
+        const scope1 = {};
+        varList.forEach(v2 => scope1[v2] = 0);
+        scope1[v] = 1;
+        const val1 = safeLinearEval(p.lhs + '-' + p.rhs, scope1);
+        crow.push(val1 - constVal);
+      });
+      A.push(crow);
+    });
+    const x = gaussianSolve(A, b);
+    let resultHtml = '';
+    let stepsHtml = 'System of equations:<br>';
+    parsed.forEach(p => stepsHtml += p.lhs + ' = ' + p.rhs + '<br>');
+    stepsHtml += '<br>Variables: ' + varList.join(', ') + '<br>';
+    stepsHtml += 'Solving Ax = b via Gaussian elimination...<br><br>';
+    varList.forEach((v, i) => {
+      resultHtml += v + ' = ' + x[i].toFixed(6) + '<br>';
+      stepsHtml += v + ' = ' + x[i].toFixed(6) + '<br>';
+    });
+    setResult(resultHtml, stepsHtml);
+  } catch (e) {
+    setResult('<span style="color:var(--danger);">Error: ' + (e && e.message ? e.message : String(e)) + '</span>');
+  }
+}
+
+function gaussianSolve(A, b) {
+  const n = A.length;
+  const M = [];
+  for (let i = 0; i < n; i++) M.push([...A[i], b[i]]);
+  for (let col = 0; col < n; col++) {
+    let maxRow = col;
+    for (let row = col + 1; row < n; row++) if (Math.abs(M[row][col]) > Math.abs(M[maxRow][col])) maxRow = row;
+    if (Math.abs(M[maxRow][col]) < 1e-10) throw new Error('No unique solution (singular matrix)');
+    [M[col], M[maxRow]] = [M[maxRow], M[col]];
+    for (let row = col + 1; row < n; row++) {
+      const factor = M[row][col] / M[col][col];
+      for (let c = col; c <= n; c++) M[row][c] -= factor * M[col][c];
+    }
+  }
+  const x = new Array(n);
+  for (let i = n - 1; i >= 0; i--) {
+    let sum = M[i][n];
+    for (let j = i + 1; j < n; j++) sum -= M[i][j] * x[j];
+    x[i] = sum / M[i][i];
+  }
+  return x;
+}
+
+// ============ Graph ============
+function plotGraph() {
+  try {
+    const func = document.getElementById('graphFunc').value.trim() || 'sin(x)';
+    const xMin = parseFloat(document.getElementById('xMin').value) || -10;
+    const xMax = parseFloat(document.getElementById('xMax').value) || 10;
+    if (xMax <= xMin) throw new Error('X max must be greater than X min');
+    if (typeof Plotly === 'undefined') throw new Error('Plotly.js not loaded');
+    const nodeExpr = func
+      .replace(/\bsin\(/g, '_sin(')
+      .replace(/\bcos\(/g, '_cos(')
+      .replace(/\btan\(/g, '_tan(')
+      .replace(/\blog\(/g, '_log(')
+      .replace(/\bsqrt\(/g, '_sqrt(')
+      .replace(/\bexp\(/g, '_exp(')
+      .replace(/\babs\(/g, '_abs(')
+      .replace(/\bpi\b/gi, '_pi')
+      .replace(/\^/g, '**');
+    const fn = new Function('_sin', '_cos', '_tan', '_log', '_sqrt', '_exp', '_abs', '_pi', 'return (' + nodeExpr + ')');
+    const xVals = [], yVals = [];
+    const steps = 200;
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + (xMax - xMin) * i / steps;
+      let y;
+      try { y = fn(_sin, _cos, _tan, _log, _sqrt, _exp, _abs, _pi); } catch (_) { y = NaN; }
+      xVals.push(x);
+      yVals.push(y);
+    }
+    const trace = { x: xVals, y: yVals, type: 'scatter', mode: 'lines', line: { color: '#1E3A8A', width: 3 }, name: 'y = ' + func };
+    const layout = {
+      title: 'y = ' + func,
+      font: { family: 'Poppins' },
+      xaxis: { title: 'x', gridcolor: '#E5E7EB' },
+      yaxis: { title: 'y', gridcolor: '#E5E7EB' },
+      plot_bgcolor: '#FFFFFF', paper_bgcolor: '#FFFFFF',
+      margin: { t: 60, b: 50, l: 60, r: 40 }
+    };
+    document.getElementById('graphContainer').style.display = 'none';
+    Plotly.newPlot('plot', [trace], layout, { responsive: true });
+    setResult('<span style="color:var(--success);">Graph plotted successfully</span>', 'Plotted y = ' + func + ' for x &isin; [' + xMin + ', ' + xMax + ']');
+  } catch (e) {
+    setResult('<span style="color:var(--danger);">Error: ' + (e && e.message ? e.message : String(e)) + '</span>');
+  }
+}
+
+// ============ Calculus (Numerical) ============
+function calcDerivative() {
+  try {
+    const func = document.getElementById('calcFunc').value.trim();
+    const varName = document.getElementById('calcVar').value.trim() || 'x';
+    const at = parseFloat(document.getElementById('calcAt').value) || 0;
+    if (!func) throw new Error('Enter a function');
+    const f = makeFunc(func);
+    const h = 1e-5;
+    const der = (f(at + h) - f(at - h)) / (2 * h);
+    setResult(
+      '<div style="font-size:1.3rem; color:var(--primary); font-weight:700;">f&#8242;(' + at + ') &#8776; ' + der.toFixed(6) + '</div>',
+      '1. f(' + varName + ') = ' + func + '<br>2. Numerical derivative: f&#8242;(a) &#8776; (f(a+h) - f(a-h)) / (2h)<br>3. h = ' + h + ', a = ' + at + '<br>4. f&#8242;(' + at + ') &#8776; ' + der.toFixed(6)
+    );
+  } catch (e) {
+    setResult('<span style="color:var(--danger);">Error: ' + (e && e.message ? e.message : String(e)) + '</span>');
+  }
+}
+
+function calcIntegral() {
+  try {
+    const func = document.getElementById('calcFunc').value.trim();
+    const varName = document.getElementById('calcVar').value.trim() || 'x';
+    const a = parseFloat(document.getElementById('xMin').value) || -10;
+    const b = parseFloat(document.getElementById('xMax').value) || 10;
+    if (!func) throw new Error('Enter a function');
+    if (b <= a) throw new Error('Upper bound must be greater than lower bound');
+    const f = makeFunc(func);
+    const n = 2000;
+    const dx = (b - a) / n;
+    let sum = 0;
+    for (let i = 0; i < n; i++) {
+      const x1 = a + i * dx;
+      const x2 = a + (i + 1) * dx;
+      sum += (f(x1) + f(x2)) * dx / 2;
+    }
+    setResult(
+      '<div style="font-size:1.3rem; color:var(--primary); font-weight:700;">&#8747;_' + a + '^' + b + ' ' + func + ' d' + varName + ' &#8776; ' + sum.toFixed(6) + '</div>',
+      '1. f(' + varName + ') = ' + func + '<br>2. Numerical integral via trapezoidal rule<br>3. Bounds: [' + a + ', ' + b + '], n = ' + n + ' subintervals<br>4. &#8747; &#8776; ' + sum.toFixed(6)
+    );
+  } catch (e) {
+    setResult('<span style="color:var(--danger);">Error: ' + (e && e.message ? e.message : String(e)) + '</span>');
+  }
+}
+
+function makeFunc(expr) {
+  const body = expr
+    .replace(/\bsin\(/g, '_sin(')
+    .replace(/\bcos\(/g, '_cos(')
+    .replace(/\btan\(/g, '_tan(')
+    .replace(/\blog\(/g, '_log(')
+    .replace(/\bsqrt\(/g, '_sqrt(')
+    .replace(/\bexp\(/g, '_exp(')
+    .replace(/\babs\(/g, '_abs(')
+    .replace(/\bpi\b/gi, '_pi')
+    .replace(/\^/g, '**');
+  return new Function('_sin', '_cos', '_tan', '_log', '_sqrt', '_exp', '_abs', '_pi', 'return (' + body + ')');
+}
+
+// ============ Scientific ============
+function calcScientific() {
+  try {
+    const expr = document.getElementById('sciExpr').value.trim();
+    if (!expr) throw new Error('Enter an expression');
+    const e = expr
+      .replace(/\bsin\(/g, '_sin(')
+      .replace(/\bcos\(/g, '_cos(')
+      .replace(/\btan\(/g, '_tan(')
+      .replace(/\blog\(/g, '_log(')
+      .replace(/\bsqrt\(/g, '_sqrt(')
+      .replace(/\bexp\(/g, '_exp(')
+      .replace(/\babs\(/g, '_abs(')
+      .replace(/\bpi\b/gi, '_pi')
+      .replace(/\^/g, '**');
+    const fn = new Function('_sin', '_cos', '_tan', '_log', '_sqrt', '_exp', '_abs', '_pi', 'return (' + e + ')');
+    const result = fn(_sin, _cos, _tan, _log, _sqrt, _exp, _abs, _pi);
+    if (!isFinite(result)) throw new Error('Result is not finite');
+    setResult('<div style="font-size:1.3rem; color:var(--primary); font-weight:700;">' + result + '</div>', expr + ' = ' + result);
+  } catch (err) {
+    setResult('<span style="color:var(--danger);">Error: ' + (err && err.message ? err.message : String(err)) + '</span>');
+  }
+}
+
+function insertSci(val) {
+  const inp = document.getElementById('sciExpr');
+  inp.value += val;
+  inp.focus();
+}
+
+function clearSci() {
+  document.getElementById('sciExpr').value = '';
+  document.getElementById('resultDisplay').innerHTML = 'Ready';
+  document.getElementById('stepsDisplay').innerHTML = '';
+}
+
+// ============ Init ============
+buildMatrixGrid('matrixA');
+buildMatrixGrid('matrixB');
+setResult('<div style="color:#6B7280;">Select a tool from the tabs to begin calculating.</div>');
+</script>
+
+</body>
+</html>
